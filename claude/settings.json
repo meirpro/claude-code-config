@@ -4,7 +4,7 @@
   "agentPushNotifEnabled": true,
   "askUserQuestionTimeout": "10m",
   "autoCompactEnabled": true,
-  "cleanupPeriodDays": 365,
+  "cleanupPeriodDays": 3650,
   "editorMode": "normal",
   "effortLevel": "medium",
   "enabledPlugins": {
