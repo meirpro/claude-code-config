@@ -43,6 +43,12 @@ run "git grep openai -- ':(exclude)node_modules'"             0 'git pathspec :(
 # still leaves a bare node_modules/ behind, and must still be caught.
 run 'grep -rn f . --exclude-dir=node_modules && cat node_modules/r/i.js' 2 'chained: exclude then read'
 
+echo "MUST ALLOW (0) — RUNNING a tool from node_modules is not reading it (2026-12-14):"
+run 'node --max-old-space-size=8192 node_modules/typescript/bin/tsc --noEmit | tail -10' 0 'run tsc, pipe its output'
+run 'node node_modules/.bin/vitest run src/x.test.ts | head -20'                         0 'run vitest, pipe its output'
+run 'npx tsx prisma/tmp-x.ts 2>&1 | grep -v node_modules'                                0 'filter its output by that word'
+run './node_modules/.bin/prettier --write src/x.ts'                                       0 'run a binary by relative path'
+
 echo "MUST ALLOW (0) — the recommended alternatives:"
 run 'test -d node_modules/@types/jsdom && echo HAS'           0 'existence check'
 run '[ -d node_modules/foo ] && echo yes'                     0 'bracket existence check'

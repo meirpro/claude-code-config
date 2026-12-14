@@ -128,12 +128,21 @@ scrubbed="$(printf '%s' "$scrubbed" \
   | sed -E "s/-i?path[[:space:]]+${q}${tok}node_modules${tok}${q}[[:space:]]+-prune/ /g" \
   | sed -E "s/:(\(exclude\)|!)${tok}node_modules${tok}/ /g")"
 
-# Both conditions, for the same reason the secrets branch needs both: naming
-# the path is not reading it. `git commit -m "...node_modules/x..."` and
-# `echo node_modules/foo` carry no reader verb and are none of this guard's
-# business.
-if printf '%s' "$scrubbed" | grep -Eq '(^|[[:space:]"'"'"'/=])node_modules/' \
-  && printf '%s' "$scrubbed" | grep -Eq "$READER_RE"; then
+# The reader verb must apply TO the path, in the SAME pipeline segment.
+#
+# Naming a path is not reading it (`git commit -m "...node_modules/x..."`,
+# `echo node_modules/foo`), and neither is RUNNING something that lives there.
+# Requiring the two merely to co-occur refused
+#
+#     node --max-old-space-size=8192 node_modules/typescript/bin/tsc | tail
+#
+# because `tail` appeared somewhere in the pipeline — i.e. it blocked running
+# the project's own type-checker and piping its OUTPUT, which is neither a read
+# of package source nor avoidable in normal work. Anchoring the verb before the
+# path, with no `| ; &` between them, keeps `cat node_modules/x` and
+# `ls node_modules/` caught while letting a tool be executed from there.
+nm_read_re="(^|[[:space:]|;&(])($READERS)[[:space:]]+([^|;&]*[[:space:]\"'/=])?node_modules/"
+if printf '%s' "$scrubbed" | grep -Eq "$nm_read_re"; then
   cat >&2 <<'MSG'
 BLOCKED — reading inside node_modules.
 
