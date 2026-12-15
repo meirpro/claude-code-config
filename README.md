@@ -106,7 +106,6 @@ Comprehensive collection of universal shell configurations:
 - `mkd` - Create directory and cd into it
 - `cdf` - cd to Finder's current location
 - `targz` - Smart tar.gz with compression optimization
-- `diff` - Git-colored diff
 - `server` - Python HTTP server
 - `getcertnames` - SSL certificate inspection
 - `tre` - Enhanced tree with colors
